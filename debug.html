@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug - Cellular Life Simulator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .debug-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        #simulationCanvas {
+            border: 2px solid #333;
+            background: white;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+        .info {
+            color: blue;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-panel">
+        <h1>🔍 Cellular Life Simulator - Debug Mode</h1>
+        <p>This debug version will help identify the exact source of the runtime error.</p>
+        
+        <div id="debugLog">
+            <h3>Debug Log:</h3>
+            <div id="logOutput"></div>
+        </div>
+    </div>
+
+    <div class="debug-panel">
+        <h3>Canvas Test</h3>
+        <canvas id="simulationCanvas" width="400" height="300"></canvas>
+        <br><br>
+        <button onclick="runTests()">🧪 Run Tests</button>
+        <button onclick="startSimulation()">▶️ Start Simulation</button>
+    </div>
+
+    <script>
+        // Debug logging function
+        function debugLog(message, type = 'info') {
+            const logOutput = document.getElementById('logOutput');
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : 'info';
+            logOutput.innerHTML += `<div class="${className}">[${timestamp}] ${message}</div>`;
+            console.log(`[DEBUG] ${message}`);
+        }
+
+        // Test each component individually
+        function runTests() {
+            debugLog('🔍 Starting component tests...', 'info');
+            
+            // Test 1: Canvas availability
+            try {
+                const canvas = document.getElementById('simulationCanvas');
+                if (canvas) {
+                    debugLog('✅ Canvas element found', 'success');
+                    const ctx = canvas.getContext('2d');
+                    if (ctx) {
+                        debugLog('✅ Canvas context obtained', 'success');
+                        // Test basic drawing
+                        ctx.fillStyle = '#4CAF50';
+                        ctx.fillRect(10, 10, 50, 50);
+                        debugLog('✅ Basic canvas drawing works', 'success');
+                    } else {
+                        debugLog('❌ Failed to get canvas context', 'error');
+                    }
+                } else {
+                    debugLog('❌ Canvas element not found', 'error');
+                }
+            } catch (error) {
+                debugLog(`❌ Canvas test failed: ${error.message}`, 'error');
+            }
+
+            // Test 2: Class availability
+            const classes = ['Organism', 'Environment', 'Simulation', 'Graphics', 'Statistics', 'UI', 'Presets'];
+            classes.forEach(className => {
+                try {
+                    if (typeof window[className] !== 'undefined') {
+                        debugLog(`✅ ${className} class available`, 'success');
+                    } else {
+                        debugLog(`❌ ${className} class not found`, 'error');
+                    }
+                } catch (error) {
+                    debugLog(`❌ Error checking ${className}: ${error.message}`, 'error');
+                }
+            });
+
+            // Test 3: Try creating instances
+            try {
+                debugLog('🧪 Testing class instantiation...', 'info');
+                
+                // Test Graphics first (most likely culprit)
+                const canvas = document.getElementById('simulationCanvas');
+                const ctx = canvas.getContext('2d');
+                const graphics = new Graphics(ctx, 400, 300);
+                debugLog('✅ Graphics instance created successfully', 'success');
+                
+                // Test Environment
+                const environment = new Environment(400, 300);
+                debugLog('✅ Environment instance created successfully', 'success');
+                
+                // Test Statistics
+                const statistics = new Statistics();
+                debugLog('✅ Statistics instance created successfully', 'success');
+                
+            } catch (error) {
+                debugLog(`❌ Class instantiation failed: ${error.message}`, 'error');
+                debugLog(`❌ Stack trace: ${error.stack}`, 'error');
+            }
+        }
+
+        function startSimulation() {
+            try {
+                debugLog('🚀 Attempting to start simulation...', 'info');
+                
+                // Try to create the main simulation
+                const simulation = new Simulation('simulationCanvas', 400, 300);
+                debugLog('✅ Simulation instance created', 'success');
+                
+                // Try to start it
+                simulation.start();
+                debugLog('✅ Simulation started successfully', 'success');
+                
+                // Let it run for a few seconds then check
+                setTimeout(() => {
+                    debugLog(`📊 Simulation running - Frame: ${simulation.frameCount}`, 'info');
+                    debugLog(`📊 Organisms: ${simulation.environment.organisms.length}`, 'info');
+                }, 3000);
+                
+            } catch (error) {
+                debugLog(`❌ Simulation start failed: ${error.message}`, 'error');
+                debugLog(`❌ Stack trace: ${error.stack}`, 'error');
+            }
+        }
+
+        // Global error handler
+        window.addEventListener('error', function(event) {
+            debugLog(`❌ Global Error: ${event.error.message}`, 'error');
+            debugLog(`❌ File: ${event.filename}:${event.lineno}:${event.colno}`, 'error');
+            debugLog(`❌ Stack: ${event.error.stack}`, 'error');
+        });
+
+        // Unhandled promise rejection handler
+        window.addEventListener('unhandledrejection', function(event) {
+            debugLog(`❌ Unhandled Promise Rejection: ${event.reason}`, 'error');
+        });
+
+        // Auto-run tests when page loads
+        window.addEventListener('load', function() {
+            debugLog('🔍 Debug page loaded, running automatic tests...', 'info');
+            setTimeout(runTests, 500);
+        });
+    </script>
+
+    <!-- Load all the JavaScript files in order -->
+    <script src="js/organism.js"></script>
+    <script src="js/environment.js"></script>
+    <script src="js/simulation.js"></script>
+    <script src="js/graphics.js"></script>
+    <script src="js/statistics.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/presets.js"></script>
+</body>
+</html>

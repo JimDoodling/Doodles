@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimal Cellular Life Simulator Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f0f0f0;
+        }
+        canvas {
+            border: 2px solid #333;
+            background-color: white;
+        }
+        .controls {
+            margin: 10px 0;
+        }
+        button {
+            margin: 5px;
+            padding: 10px 15px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧬 Minimal Cellular Life Simulator Test</h1>
+    <canvas id="simulationCanvas" width="800" height="600"></canvas>
+    
+    <div class="controls">
+        <button id="startBtn">Start Simulation</button>
+        <button id="resetBtn">Reset</button>
+    </div>
+
+    <script>
+        // Minimal test simulation to isolate crash cause
+        console.log('Starting minimal test simulation...');
+        
+        const canvas = document.getElementById('simulationCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let isRunning = false;
+        let animationId = null;
+        
+        // Simple test organism
+        const organisms = [];
+        
+        function createTestOrganism() {
+            return {
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 2,
+                vy: (Math.random() - 0.5) * 2,
+                size: 5 + Math.random() * 10,
+                color: `hsl(${Math.random() * 360}, 70%, 50%)`
+            };
+        }
+        
+        function updateOrganism(org) {
+            org.x += org.vx;
+            org.y += org.vy;
+            
+            // Bounce off walls
+            if (org.x <= 0 || org.x >= canvas.width) org.vx *= -1;
+            if (org.y <= 0 || org.y >= canvas.height) org.vy *= -1;
+            
+            // Keep in bounds
+            org.x = Math.max(0, Math.min(canvas.width, org.x));
+            org.y = Math.max(0, Math.min(canvas.height, org.y));
+        }
+        
+        function drawOrganism(org) {
+            ctx.fillStyle = org.color;
+            ctx.beginPath();
+            ctx.arc(org.x, org.y, org.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        function animate() {
+            if (!isRunning) return;
+            
+            // Clear canvas
+            ctx.fillStyle = '#f8f9fa';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Update and draw organisms
+            organisms.forEach(org => {
+                updateOrganism(org);
+                drawOrganism(org);
+            });
+            
+            animationId = requestAnimationFrame(animate);
+        }
+        
+        function startSimulation() {
+            console.log('Starting simulation...');
+            isRunning = true;
+            
+            // Create initial organisms
+            organisms.length = 0;
+            for (let i = 0; i < 10; i++) {
+                organisms.push(createTestOrganism());
+            }
+            
+            animate();
+        }
+        
+        function resetSimulation() {
+            console.log('Resetting simulation...');
+            isRunning = false;
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+            organisms.length = 0;
+            
+            // Clear canvas
+            ctx.fillStyle = '#f8f9fa';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        // Event listeners
+        document.getElementById('startBtn').addEventListener('click', startSimulation);
+        document.getElementById('resetBtn').addEventListener('click', resetSimulation);
+        
+        console.log('Minimal test simulation initialized successfully');
+    </script>
+</body>
+</html>

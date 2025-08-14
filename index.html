@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cellular Life Simulator</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/controls.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧬 Cellular Life Simulator</h1>
+            <p>Watch organisms evolve, reproduce, and adapt in real-time!</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Simulation Canvas -->
+            <div class="simulation-area" id="simulationArea">
+                <canvas id="simulationCanvas" width="800" height="600"></canvas>
+
+                <div class="simulation-controls">
+                    <button id="playPauseBtn" class="control-btn primary">▶️ Start</button>
+                    <button id="resetBtn" class="control-btn">🔄 Reset</button>
+                    <button id="stepBtn" class="control-btn">⏭️ Step</button>
+                    <button id="fullscreenBtn" class="control-btn">🔍 Fullscreen</button>
+                    <span class="speed-control">
+                        Speed: <input type="range" id="speedSlider" min="1" max="10" value="5">
+                    </span>
+                </div>
+            </div>
+
+            <!-- Floating Control Panel -->
+            <div class="floating-control-panel" id="floatingControlPanel">
+                <div class="panel-header" id="panelHeader">
+                    <h3>🎛️ Advanced Controls</h3>
+                    <button class="minimize-btn" id="minimizeBtn">−</button>
+                </div>
+                <div class="panel-content" id="panelContent">
+                    <!-- Display Controls -->
+                    <div class="panel-section">
+                        <h3>🔍 Display</h3>
+                        <div class="control-group">
+                            <label for="displayScale">Zoom Scale:</label>
+                            <input type="range" id="displayScale" min="-3" max="3" step="0.2" value="0">
+                            <input type="number" id="displayScaleInput" min="-3" max="3" step="0.2" value="0" class="number-input">
+                            <span id="displayScaleValue">1.0x</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="worldWidth">World Width:</label>
+                            <input type="range" id="worldWidth" min="400" max="1600" step="50" value="800">
+                            <input type="number" id="worldWidthInput" min="400" max="1600" step="50" value="800" class="number-input">
+                            <span id="worldWidthValue">800px</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="worldHeight">World Height:</label>
+                            <input type="range" id="worldHeight" min="300" max="1200" step="50" value="600">
+                            <input type="number" id="worldHeightInput" min="300" max="1200" step="50" value="600" class="number-input">
+                            <span id="worldHeightValue">600px</span>
+                        </div>
+                        <div class="control-group">
+                            <button id="lockAspectRatio" class="control-btn">🔒 Lock Aspect Ratio</button>
+                        </div>
+                    </div>
+
+                    <!-- Biome Food Density Controls -->
+                    <div class="panel-section">
+                        <h3>🍃 Biome Food Density</h3>
+                        <div class="control-group">
+                            <label for="desertFood">🏜️ Desert:</label>
+                            <input type="range" id="desertFood" min="0" max="2" step="0.1" value="0.3">
+                            <input type="number" id="desertFoodInput" min="0" max="2" step="0.1" value="0.3" class="number-input">
+                            <span id="desertFoodValue">0.3x</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="aridFood">🌵 Arid:</label>
+                            <input type="range" id="aridFood" min="0" max="2" step="0.1" value="0.6">
+                            <input type="number" id="aridFoodInput" min="0" max="2" step="0.1" value="0.6" class="number-input">
+                            <span id="aridFoodValue">0.6x</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="temperateFood">🌿 Temperate:</label>
+                            <input type="range" id="temperateFood" min="0" max="2" step="0.1" value="1.0">
+                            <input type="number" id="temperateFoodInput" min="0" max="2" step="0.1" value="1.0" class="number-input">
+                            <span id="temperateFoodValue">1.0x</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="tropicalFood">🌴 Tropical:</label>
+                            <input type="range" id="tropicalFood" min="0" max="2" step="0.1" value="1.4">
+                            <input type="number" id="tropicalFoodInput" min="0" max="2" step="0.1" value="1.4" class="number-input">
+                            <span id="tropicalFoodValue">1.4x</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="rainforestFood">🌳 Rainforest:</label>
+                            <input type="range" id="rainforestFood" min="0" max="2" step="0.1" value="1.8">
+                            <input type="number" id="rainforestFoodInput" min="0" max="2" step="0.1" value="1.8" class="number-input">
+                            <span id="rainforestFoodValue">1.8x</span>
+                        </div>
+                    </div>
+
+                    <!-- Terrain Generation -->
+                    <div class="panel-section">
+                        <h3>🌊 Terrain Generation</h3>
+                        <div class="control-group">
+                            <label for="noiseScale">Noise Scale:</label>
+                            <input type="range" id="noiseScale" min="1" max="10" step="0.5" value="4">
+                            <input type="number" id="noiseScaleInput" min="1" max="10" step="0.5" value="4" class="number-input">
+                            <span id="noiseScaleValue">4.0</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="noiseAmplitude">Noise Amplitude:</label>
+                            <input type="range" id="noiseAmplitude" min="0.1" max="2" step="0.1" value="1">
+                            <input type="number" id="noiseAmplitudeInput" min="0.1" max="2" step="0.1" value="1" class="number-input">
+                            <span id="noiseAmplitudeValue">1.0</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="biomeDistortion">Biome Distortion:</label>
+                            <input type="range" id="biomeDistortion" min="0" max="5" step="0.2" value="2">
+                            <input type="number" id="biomeDistortionInput" min="0" max="5" step="0.2" value="2" class="number-input">
+                            <span id="biomeDistortionValue">2.0</span>
+                        </div>
+                        <div class="control-group">
+                            <label for="gridSize">Grid Size (Density):</label>
+                            <input type="range" id="gridSize" min="10" max="50" step="2" value="20">
+                            <input type="number" id="gridSizeInput" min="10" max="50" step="2" value="20" class="number-input">
+                            <span id="gridSizeValue">20</span>
+                        </div>
+                        <button id="regenerateClimate" class="control-btn">🔄 Regenerate Climate</button>
+                    </div>
+
+                    <!-- Statistics -->
+                    <div class="panel-section">
+                        <h3>📊 Statistics</h3>
+                        <div class="stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Population:</span>
+                                <span id="populationCount">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Generation:</span>
+                                <span id="generationCount">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Average Age:</span>
+                                <span id="averageAge">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Food Available:</span>
+                                <span id="foodCount">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                <div class="panel-section">
+                    <h3>🧬 Population Settings</h3>
+                    <div class="control-group">
+                        <label for="initialPopulation">Initial Population:</label>
+                        <input type="range" id="initialPopulation" min="10" max="200" value="10">
+                        <input type="number" id="initialPopulationInput" min="10" max="200" value="50" class="number-input">
+                        <span class="value-display" id="initialPopulationValue">50</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="carryingCapacity">Carrying Capacity:</label>
+                        <input type="range" id="carryingCapacity" min="50" max="500" value="100">
+                        <input type="number" id="carryingCapacityInput" min="50" max="500" value="200" class="number-input">
+                        <span class="value-display" id="carryingCapacityValue">200</span>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>🏃 Organism Traits</h3>
+                    <div class="control-group">
+                        <label for="moveSpeed">Movement Speed:</label>
+                        <input type="range" id="moveSpeed" min="0.5" max="5" step="0.1" value="2">
+                        <input type="number" id="moveSpeedInput" min="0.5" max="5" step="0.1" value="2" class="number-input">
+                        <span class="value-display" id="moveSpeedValue">2.0</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="energyEfficiency">Energy Efficiency:</label>
+                        <input type="range" id="energyEfficiency" min="0.5" max="2" step="0.1" value="1">
+                        <input type="number" id="energyEfficiencyInput" min="0.5" max="2" step="0.1" value="1" class="number-input">
+                        <span class="value-display" id="energyEfficiencyValue">1.0</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="reproductionRate">Reproduction Rate:</label>
+                        <input type="range" id="reproductionRate" min="0.01" max="0.1" step="0.01" value="0.05">
+                        <input type="number" id="reproductionRateInput" min="0.01" max="0.1" step="0.01" value="0.05" class="number-input">
+                        <span class="value-display" id="reproductionRateValue">0.05</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="lifespan">Lifespan:</label>
+                        <input type="range" id="lifespan" min="100" max="1000" value="500">
+                        <input type="number" id="lifespanInput" min="100" max="1000" value="500" class="number-input">
+                        <span class="value-display" id="lifespanValue">500</span>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>🌍 Environment</h3>
+                    <div class="control-group">
+                        <label for="foodAbundance">Food Abundance:</label>
+                        <input type="range" id="foodAbundance" min="0.1" max="2" step="0.1" value="1">
+                        <input type="number" id="foodAbundanceInput" min="0.1" max="2" step="0.1" value="1" class="number-input">
+                        <span class="value-display" id="foodAbundanceValue">1.0</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="climateVariation">Climate Variation:</label>
+                        <input type="range" id="climateVariation" min="0" max="1" step="0.1" value="0.5">
+                        <input type="number" id="climateVariationInput" min="0" max="1" step="0.1" value="0.5" class="number-input">
+                        <span class="value-display" id="climateVariationValue">0.5</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="temperature">Global Temperature:</label>
+                        <input type="range" id="temperature" min="-2" max="2" step="0.1" value="0">
+                        <input type="number" id="temperatureInput" min="-2" max="2" step="0.1" value="0" class="number-input">
+                        <span class="value-display" id="temperatureValue">0.0</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="seasonality">Seasonal Changes:</label>
+                        <input type="range" id="seasonality" min="0" max="1" step="0.1" value="0.3">
+                        <input type="number" id="seasonalityInput" min="0" max="1" step="0.1" value="0.3" class="number-input">
+                        <span class="value-display" id="seasonalityValue">0.3</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="weatherIntensity">Weather Intensity:</label>
+                        <input type="range" id="weatherIntensity" min="0" max="1" step="0.1" value="0.2">
+                        <input type="number" id="weatherIntensityInput" min="0" max="1" step="0.1" value="0.2" class="number-input">
+                        <span class="value-display" id="weatherIntensityValue">0.2</span>
+                    </div>
+                </div>
+                
+                <div class="panel-section">
+                    <h3>🧪 Advanced Settings</h3>
+                    <div class="control-group">
+                        <label for="fpsFamineEnabled">FPS Famine System:</label>
+                        <input type="checkbox" id="fpsFamineEnabled" checked>
+                        <span class="toggle-description">Automatically reduce food when FPS drops below 24</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="mutationRate">Mutation Rate:</label>
+                        <input type="range" id="mutationRate" min="0" max="0.1" step="0.01" value="0.02">
+                        <input type="number" id="mutationRateInput" min="0" max="0.1" step="0.01" value="0.02" class="number-input">
+                        <span class="value-display" id="mutationRateValue">0.02</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="predatorPressure">Predator Pressure:</label>
+                        <input type="range" id="predatorPressure" min="0" max="2" step="0.1" value="1">
+                        <input type="number" id="predatorPressureInput" min="0" max="2" step="0.1" value="1" class="number-input">
+                        <span class="value-display" id="predatorPressureValue">1.0</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="diseaseRate">Disease Rate:</label>
+                        <input type="range" id="diseaseRate" min="0" max="0.1" step="0.01" value="0.02">
+                        <input type="number" id="diseaseRateInput" min="0" max="0.1" step="0.01" value="0.02" class="number-input">
+                        <span class="value-display" id="diseaseRateValue">0.02</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="migrationRate">Migration Rate:</label>
+                        <input type="range" id="migrationRate" min="0" max="0.1" step="0.01" value="0.05">
+                        <input type="number" id="migrationRateInput" min="0" max="0.1" step="0.01" value="0.05" class="number-input">
+                        <span class="value-display" id="migrationRateValue">0.05</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="resourceCompetition">Resource Competition:</label>
+                        <input type="range" id="resourceCompetition" min="0" max="2" step="0.1" value="1">
+                        <input type="number" id="resourceCompetitionInput" min="0" max="2" step="0.1" value="1" class="number-input">
+                        <span class="value-display" id="resourceCompetitionValue">1.0</span>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>🎮 Presets</h3>
+                    <div class="preset-buttons">
+                        <button class="preset-btn" data-preset="default">🌱 Default</button>
+                        <button class="preset-btn" data-preset="fastEvolution">⚡ Fast Evolution</button>
+                        <button class="preset-btn" data-preset="survival">💀 Survival Mode</button>
+                        <button class="preset-btn" id="matingScenarioBtn">💕 Mating Scenario</button>
+                        <button class="preset-btn" data-preset="paradise">🌺 Paradise</button>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>💾 Save/Load</h3>
+                    <div class="save-load-controls">
+                        <button id="saveBtn" class="control-btn">💾 Save State</button>
+                        <button id="loadBtn" class="control-btn">📁 Load State</button>
+                        <button id="exportBtn" class="control-btn">📊 Export Data</button>
+                        <button id="saveSettings" class="control-btn">💾 Save Settings</button>
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <h3>📈 Population Graph</h3>
+            <canvas id="graphCanvas" width="400" height="200"></canvas>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/organism.js"></script>
+    <script src="js/environment.js"></script>
+    <script src="js/simulation.js"></script>
+    <script src="js/graphics.js"></script>
+    <script src="js/statistics.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/presets.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
